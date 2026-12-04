@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a31">
+<title>من سيربح آخر سؤال؟</title>
+<meta name="description" content="مسابقة إسلامية تفاعلية مجانية">
+<style>
+:root{--bg:#0b1326;--panel:#14213d;--gold:#f2c96d;--gold2:#b98732;--cream:#fff4d6;--muted:#b9c4d8;--green:#42c58a;--red:#f07171}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top,#1b3156 0,#0b1326 58%);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:auto;padding:18px 15px 34px}
+header{text-align:center;padding:12px 4px 18px}
+.logo{width:58px;height:58px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;color:var(--gold);font-size:30px;box-shadow:0 0 22px #d6a94b55}
+h1{font-size:26px;margin:0;color:var(--gold);letter-spacing:.2px} .sub{color:var(--muted);font-size:13px;margin-top:5px}
+.panel{background:linear-gradient(145deg,#192a49,#111d35);border:1px solid #b88b3c66;border-radius:20px;padding:16px;box-shadow:0 12px 30px #0005;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{border:1px solid #c79d4d88;color:var(--gold);border-radius:99px;padding:6px 11px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#0b1730;border:1px solid #ffffff12;border-radius:13px;text-align:center;padding:10px 4px}
+.stat b{display:block;color:var(--gold);font-size:18px}.stat small{color:var(--muted);font-size:11px}
+.wheelbox{display:flex;flex-direction:column;align-items:center;gap:12px}
+.wheelwrap{position:relative;width:min(78vw,310px);aspect-ratio:1}
+canvas{width:100%;height:100%;filter:drop-shadow(0 8px 15px #0008)}
+.pointer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:29px solid var(--gold);filter:drop-shadow(0 2px 3px #000)}
+button{font:inherit;cursor:pointer;border:0}
+.primary{background:linear-gradient(135deg,#ffe39a,#c18a31);color:#241707;font-weight:800;border-radius:13px;padding:13px 20px;min-width:190px;box-shadow:0 5px 0 #805a20}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#263b60;color:#fff;border:1px solid #6780a6;border-radius:12px;padding:10px 13px}
+.note{color:var(--muted);font-size:12px;text-align:center;line-height:1.7}
+.question{font-size:20px;line-height:1.6;text-align:center;margin:16px 0;color:var(--cream);font-weight:750}
+.answers{display:grid;grid-template-columns:1fr;gap:9px}
+.answer{background:#1c3458;border:1px solid #7890b055;color:white;text-align:right;border-radius:13px;padding:13px 14px;min-height:50px}
+.answer span{color:var(--gold);font-weight:800;margin-left:8px}
+.answer:disabled{opacity:.65}
+.answer.correct{background:#14563f;border-color:var(--green)}
+.answer.wrong{background:#632d39;border-color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:13px}
+.tools button{font-size:12px}
+.feedback{margin-top:12px;padding:12px;border-radius:12px;background:#0b1730;line-height:1.7;font-size:14px}
+.hidden{display:none!important}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.level{background:#0b1730;border:1px solid #ffffff18;border-radius:8px;text-align:center;padding:7px 2px;color:#9eabc2;font-size:11px}
+.level.done{color:#b9f3d8;border-color:#42c58a}.level.current{color:#241707;background:var(--gold);font-weight:800}
+footer{text-align:center;color:#8392aa;font-size:11px;padding:12px}
+@keyframes spin{to{transform:rotate(1440deg)}} 
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">؟</div><h1>من سيربح آخر سؤال؟</h1><div class="sub">التحدي الإسلامي · اختبر معلوماتك</div></header>
+<section class="panel">
+ <div class="row"><span class="pill" id="modeLabel">جولة فردية</span><span class="pill">الهدف: مليون نقطة</span></div>
+ <div class="stats">
+  <div class="stat"><b id="score">0</b><small>رصيدك</small></div>
+  <div class="stat"><b id="round">0 / 15</b><small>الأسئلة</small></div>
+  <div class="stat"><b id="best">0</b><small>أفضل نتيجة</small></div>
+ </div>
+ <div class="levels" id="levels"></div>
+</section>
+<section class="panel" id="wheelPanel">
+ <div class="wheelbox">
+  <div class="row" style="width:100%;justify-content:flex-end"><button class="soundBtn" id="soundBtn">🔊 الصوت: يعمل</button></div>
+  <div class="wheelwrap" id="wheelWrap"><div class="pointer"></div><canvas id="wheel" width="600" height="600"></canvas></div>
+  <div id="resultFlash"></div>
+  <button class="primary" id="spinBtn">🎡 لفّ الدولاب</button>
+  <div class="note" id="wheelHint">اسمع صوت الدوران وانتظر السؤال القادم!</div>
+ </div>
+</section>
+<section class="panel hidden" id="quizPanel">
+ <div class="row"><span class="pill" id="qLevel">السؤال 1</span><span class="pill" id="qValue">100 نقطة</span></div>
+ <div class="question" id="question"></div>
+ <div class="answers" id="answers"></div>
+ <div class="tools">
+  <button class="secondary" id="halfBtn">50:50</button>
+  <button class="secondary" id="skipBtn">تغيير السؤال</button>
+ </div>
+ <div class="feedback hidden" id="feedback"></div>
+ <div class="row" style="margin-top:13px"><button class="secondary" id="homeBtn">إنهاء الجولة</button><button class="primary hidden" id="nextBtn">السؤال التالي</button></div>
+</section>
+<section class="panel hidden" id="endPanel">
+ <h2 style="text-align:center;color:var(--gold)">انتهت الجولة</h2>
+ <div class="question" id="finalText"></div>
+ <div style="text-align:center"><button class="primary" id="againBtn">العب مرة أخرى</button></div>
+</section>
+<footer>نسخة تجريبية مجانية · بنك الأسئلة الحالي عينة أولية قابلة للتوسعة · راجع المصادر الشرعية قبل اعتماد أي سؤال</footer>
+</div>
+<script>
+const bank=[
+{c:"القرآن الكريم",q:"كم عدد سور القرآن الكريم؟",a:["112 سورة","114 سورة","116 سورة","120 سورة"],k:1,e:"عدد سور القرآن الكريم 114 سورة."},
+{c:"القرآن الكريم",q:"ما السورة التي تُسمّى أم الكتاب؟",a:["الفاتحة","البقرة","الإخلاص","الناس"],k:0,e:"سورة الفاتحة تُسمّى أم الكتاب."},
+{c:"القرآن الكريم",q:"ما أطول سورة في القرآن الكريم؟",a:["آل عمران","النساء","البقرة","المائدة"],k:2,e:"سورة البقرة هي أطول سور القرآن الكريم."},
+{c:"القرآن الكريم",q:"ما أقصر سورة في القرآن الكريم؟",a:["العصر","الكوثر","الإخلاص","الفلق"],k:1,e:"سورة الكوثر هي أقصر سور القرآن الكريم."},
+{c:"الأنبياء",q:"من هو أول الأنبياء؟",a:["نوح عليه السلام","آدم عليه السلام","إبراهيم عليه السلام","موسى عليه السلام"],k:1,e:"آدم عليه السلام هو أول البشر وأول الأنبياء."},
+{c:"الأنبياء",q:"من النبي الذي ابتلعه الحوت؟",a:["يونس عليه السلام","يوسف عليه السلام","أيوب عليه السلام","هود عليه السلام"],k:0,e:"يونس عليه السلام التقمه الحوت، ثم نجّاه الله."},
+{c:"الأنبياء",q:"من النبي الذي كلّمه الله؟",a:["عيسى عليه السلام","موسى عليه السلام","إبراهيم عليه السلام","داود عليه السلام"],k:1,e:"موسى عليه السلام كليم الله."},
+{c:"السيرة",q:"في أي مدينة وُلد النبي محمد ﷺ؟",a:["المدينة المنورة","الطائف","مكة المكرمة","القدس"],k:2,e:"وُلد النبي محمد ﷺ في مكة المكرمة."},
+{c:"السيرة",q:"ما اسم والد النبي محمد ﷺ؟",a:["أبو طالب","عبد الله","عبد المطلب","حمزة"],k:1,e:"والد النبي ﷺ هو عبد الله بن عبد المطلب."},
+{c:"السيرة",q:"إلى أي مدينة هاجر النبي ﷺ؟",a:["الطائف","القدس","المدينة المنورة","خيبر"],k:2,e:"هاجر النبي ﷺ من مكة إلى المدينة المنورة."},
+{c:"العبادات",q:"كم عدد أركان الإسلام؟",a:["أربعة","خمسة","ستة","سبعة"],k:1,e:"أركان الإسلام خمسة."},
+{c:"العبادات",q:"كم صلاة مفروضة في اليوم والليلة؟",a:["ثلاث","أربع","خمس","ست"],k:2,e:"الصلوات المفروضة خمس في اليوم والليلة."},
+{c:"العبادات",q:"في أي شهر يصوم المسلمون؟",a:["شعبان","رمضان","شوال","محرم"],k:1,e:"فرض الله صيام شهر رمضان."},
+{c:"الصحابة",q:"من أول الخلفاء الراشدين؟",a:["عمر بن الخطاب","عثمان بن عفان","علي بن أبي طالب","أبو بكر الصديق"],k:3,e:"أبو بكر الصديق رضي الله عنه أول الخلفاء الراشدين."},
+{c:"الصحابة",q:"من الصحابي الملقب بالفاروق؟",a:["عمر بن الخطاب","أبو عبيدة","بلال بن رباح","سعد بن أبي وقاص"],k:0,e:"عمر بن الخطاب رضي الله عنه لُقّب بالفاروق."},
+{c:"معلومات إسلامية",q:"ما قبلة المسلمين في الصلاة؟",a:["المسجد النبوي","المسجد الأقصى","الكعبة المشرفة","جبل عرفات"],k:2,e:"يتجه المسلمون في الصلاة إلى الكعبة المشرفة."}
+];
+const values=[100,200,300,500,1000,2000,4000,8000,16000,32000,64000,125000,250000,500000,1000000];
+let idx=0,score=0,used=[],current=null,locked=false,halfUsed=false,skipUsed=false,angle=0;
+const $=id=>document.getElementById(id);
+const canvas=$("wheel"),ctx=canvas.getContext("2d");
+const colors=["#23466b","#315b7d","#8a642e","#244d58","#5b456e","#275b4d"];
+let soundOn=true,audioCtx=null;
+function tone(freq,duration,type="sine",volume=.045,delay=0){
+ if(!soundOn)return;
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime+delay);
+  gain.gain.setValueAtTime(.0001,audioCtx.currentTime+delay);
+  gain.gain.exponentialRampToValueAtTime(volume,audioCtx.currentTime+delay+.015);
+  gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+duration);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime+delay);osc.stop(audioCtx.currentTime+delay+duration+.03);
+ }catch(e){}
+}
+function tickSound(p){
+ tone(520+Math.floor(p*520),.065,"square",.045);
+ tone(115,.035,"triangle",.035);
+}
+function spinBed(){
+ if(!soundOn)return;
+ tone(82,.34,"sawtooth",.035);
+ tone(164,.28,"triangle",.025,.08);
+}
+function winSound(){
+ tone(523,.20,"sine",.075);tone(659,.20,"sine",.075,.13);
+ tone(784,.24,"sine",.075,.26);tone(1047,.42,"sine",.08,.42);
+}
+function correctSound(){tone(660,.12,"sine",.045);tone(880,.2,"sine",.045,.12);}
+function wrongSound(){tone(220,.24,"triangle",.05);}
+$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊 الصوت: يعمل":"🔇 الصوت: مغلق";if(soundOn)tone(700,.12);};
+function drawWheel(){let n=12,cx=300,cy=300,r=270;ctx.clearRect(0,0,600,600);
+ for(let i=0;i<n;i++){let s=angle+i*2*Math.PI/n-Math.PI/2,e=s+2*Math.PI/n;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,s,e);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="#f2c96d";ctx.lineWidth=5;ctx.stroke();ctx.save();ctx.translate(cx,cy);ctx.rotate(s+Math.PI/n);ctx.textAlign="right";ctx.fillStyle="#fff2cf";ctx.font="bold 24px Arial";ctx.fillText(["سهل","متوسط","متوسط","صعب"][i%4],r-24,8);ctx.restore();}
+ ctx.beginPath();ctx.arc(cx,cy,62,0,Math.PI*2);ctx.fillStyle="#e7bd61";ctx.fill();ctx.strokeStyle="#fff1c4";ctx.lineWidth=8;ctx.stroke();ctx.fillStyle="#17233c";ctx.font="bold 34px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("لفّ",cx,cy);
+}
+drawWheel();
+function renderLevels(){ $("levels").innerHTML=values.map((v,i)=>`<div class="level ${i<idx?'done':i===idx?'current':''}">${i+1}<br>${v.toLocaleString("en-US")}</div>`).join("");}
+function stats(){ $("score").textContent=score.toLocaleString("en-US");$("round").textContent=`${idx} / 15`;let best=+localStorage.getItem("lastMillionBest")||0;$("best").textContent=best.toLocaleString("en-US");renderLevels();}
+function spin(){if(idx>=15)return;
+ let pool=bank.map((q,i)=>i).filter(i=>!used.includes(i));
+ if(!pool.length){$("wheelHint").textContent="انتهت الأسئلة المتاحة في هذه النسخة التجريبية. لن نكرر أي سؤال؛ اضغط العب مرة أخرى لبدء جولة جديدة.";return;}
+ $("spinBtn").disabled=true;$("resultFlash").textContent="استعد...";spinBed();$("wheelWrap").classList.add("spinning");$("wheelHint").textContent="الدولاب يدور... ركّز!";
+ let start=performance.now(),duration=3100,from=angle,to=angle+Math.PI*2*7+Math.random()*Math.PI*2,lastTick=-1;
+ function frame(t){let p=Math.min(1,(t-start)/duration),ease=1-Math.pow(1-p,5);angle=from+(to-from)*ease;drawWheel();
+ let tick=Math.floor(ease*34);if(tick!==lastTick){tickSound(p);lastTick=tick;}
+ if(p<1)requestAnimationFrame(frame);else{
+  $("wheelWrap").classList.remove("spinning");winSound();
+  let pick=pool[Math.floor(Math.random()*pool.length)];used.push(pick);current=bank[pick];
+  $("resultFlash").textContent="✨ تم اختيار سؤال جديد!";
+  showQuestion();
+ }}
+ requestAnimationFrame(frame)}
+function showQuestion(){locked=false;$("wheelPanel").classList.add("hidden");$("quizPanel").classList.remove("hidden");$("qLevel").textContent=`السؤال ${idx+1} · ${current.c}`;$("qValue").textContent=values[idx].toLocaleString("en-US")+" نقطة";$("question").textContent=current.q;
+ $("answers").innerHTML=current.a.map((a,i)=>`<button class="answer" data-i="${i}"><span>${["أ","ب","ج","د"][i]}</span>${a}</button>`).join("");
+ document.querySelectorAll(".answer").forEach(b=>b.addEventListener("click",()=>answer(+b.dataset.i)));
+ $("feedback").classList.add("hidden");$("nextBtn").classList.add("hidden");$("halfBtn").disabled=halfUsed;$("skipBtn").disabled=skipUsed;}
+function answer(i){if(locked)return;locked=true;let ok=i===current.k;document.querySelectorAll(".answer").forEach((b,j)=>{b.disabled=true;if(j===current.k)b.classList.add("correct");if(j===i&&!ok)b.classList.add("wrong")});
+ if(ok){correctSound();score+=values[idx];$("feedback").innerHTML=`<b style="color:var(--green)">إجابة صحيحة! أحسنت.</b><br>${current.e}`;idx++;$("nextBtn").textContent=idx>=15?"عرض النتيجة":"لفّ للسؤال التالي";$("nextBtn").classList.remove("hidden");$("nextBtn").onclick=next;}
+ else{wrongSound();$("feedback").innerHTML=`<b style="color:var(--red)">إجابة غير صحيحة.</b><br>الإجابة الصحيحة: ${current.a[current.k]}<br>${current.e}`;$("nextBtn").textContent="إنهاء الجولة";$("nextBtn").classList.remove("hidden");$("nextBtn").onclick=endGame;}
+ $("feedback").classList.remove("hidden");stats();}
+function next(){if(idx>=15){endGame();return} $("quizPanel").classList.add("hidden");$("wheelPanel").classList.remove("hidden");$("spinBtn").disabled=false;$("wheelHint").textContent="لفّ الدولاب لاختيار السؤال التالي";$("nextBtn").onclick=next;}
+function endGame(){let best=Math.max(score,+localStorage.getItem("lastMillionBest")||0);localStorage.setItem("lastMillionBest",best);$("quizPanel").classList.add("hidden");$("wheelPanel").classList.add("hidden");$("endPanel").classList.remove("hidden");$("finalText").textContent=`نتيجتك: ${score.toLocaleString("en-US")} نقطة · وصلت إلى ${idx} سؤالًا. ${score===1000000?"مبروك! وصلت للمليون!":"حاول مرة أخرى وحقق نتيجة أعلى."}`;stats();}
+$("spinBtn").onclick=spin;$("nextBtn").onclick=next;
+$("halfBtn").onclick=()=>{if(halfUsed||locked)return;halfUsed=true;let wrong=[0,1,2,3].filter(i=>i!==current.k).sort(()=>Math.random()-.5).slice(0,2);wrong.forEach(i=>{let b=document.querySelector(`.answer[data-i="${i}"]`);b.disabled=true;b.style.visibility="hidden"});$("halfBtn").disabled=true;};
+$("skipBtn").onclick=()=>{if(skipUsed||locked)return;let pool=bank.map((q,i)=>i).filter(i=>!used.includes(i));if(!pool.length){$("feedback").textContent="ما ضل أسئلة جديدة في العينة الحالية. لن نكرر سؤالًا."; $("feedback").classList.remove("hidden");return}skipUsed=true;used.push(pool[Math.floor(Math.random()*pool.length)]);current=bank[used[used.length-1]];showQuestion();};
+$("homeBtn").onclick=endGame;$("againBtn").onclick=()=>{idx=0;score=0;used=[];halfUsed=false;skipUsed=false;$("endPanel").classList.add("hidden");$("wheelPanel").classList.remove("hidden");$("spinBtn").disabled=false;stats();};stats();
+</script>
+</body></html>
